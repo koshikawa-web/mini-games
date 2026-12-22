@@ -15,6 +15,9 @@ export function neonStore(url) {
       )`;
     // 同じ開始の合図で2回登録できないようにする
     await sql`ALTER TABLE renda_scores ADD COLUMN IF NOT EXISTS nonce TEXT`;
+    // 開始の回数制限用。1日より古い記録は、ときどき消す
+    await sql`CREATE TABLE IF NOT EXISTS rate_hits (key TEXT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+    await sql`CREATE INDEX IF NOT EXISTS rate_hits_key_at ON rate_hits (key, at)`;
     await sql`CREATE UNIQUE INDEX IF NOT EXISTS renda_scores_nonce ON renda_scores (nonce)`;
   };
   const init = () =>
@@ -27,6 +30,16 @@ export function neonStore(url) {
       await init();
       await sql`INSERT INTO renda_scores (player_id, name, score, seconds, nonce)
                 VALUES (${playerId}, ${name}, ${score}, ${seconds}, ${nonce}) ON CONFLICT (nonce) DO NOTHING`;
+    },
+    async hit(keys, windowSec) {
+      await init();
+      await sql`INSERT INTO rate_hits (key) SELECT unnest(${keys}::text[])`;
+      const rows = await sql`
+        SELECT key, count(*)::int AS n FROM rate_hits
+        WHERE key = ANY(${keys}::text[]) AND at > now() - make_interval(secs => ${windowSec})
+        GROUP BY key`;
+      if (Math.random() < 0.02) await sql`DELETE FROM rate_hits WHERE at < now() - interval '1 day'`;
+      return keys.map((key) => rows.find((r) => r.key === key)?.n ?? 0);
     },
     async taken(playerId, name) {
       await init();

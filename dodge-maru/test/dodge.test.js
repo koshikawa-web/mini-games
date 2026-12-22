@@ -75,3 +75,14 @@ test('開始の合図がない、書き換えた、時間が合わない点数�
   await send({ ...good, token }); // 使い回しても増えない
   assert.equal((await api('GET', undefined, store)).json.all.length, 1);
 });
+
+test('短時間に開始しすぎると、合図を出さない', async () => {
+  const store = memoryStore();
+  const start = (c, ipKey) => api('POST', { start: true, playerId: id(c) }, store, { ipKey });
+  for (let i = 0; i < 40; i++) assert.equal((await start('a', 'ip1')).status, 200);
+  assert.equal((await start('a', 'ip1')).status, 429); // 同じ識別用の値は40回まで
+  assert.equal((await start('b', 'ip1')).status, 200); // 別の人は使える
+  const other = (i) => api('POST', { start: true, playerId: i.toString(16).padStart(32, '0') }, store, { ipKey: 'ip2' });
+  for (let i = 1; i <= 120; i++) assert.equal((await other(i)).status, 200); // 別の人でも、同じ接続元から
+  assert.equal((await other(121)).status, 429); // 120回まで
+});

@@ -6,3 +6,4 @@ dist/
 */originals/
 */thumbnail/bg-*.png
 *:Zone.Identifier
+.playwright-mcp/

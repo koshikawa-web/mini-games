@@ -1,6 +1,7 @@
 // ランキングAPIの本体。保存先（store）は呼び出し側が渡す。
 import { LIMIT, SAME_TAP_MS } from '../public/js/logic.js';
 import { issue, verify } from '../../shared/token.js';
+import { withinLimit } from '../../shared/rate-limit.js';
 export const CLEAR_SCORE = 500; // 瓦50枚 × 10タップ
 const NAME_MAX = 20;
 const COUNTDOWN = 3; // 秒
@@ -34,11 +35,13 @@ function validateCheck(body) {
 }
 
 // secret は本番ではサーバーだけが知る値。省略時の値はローカル確認用
-export async function handle(method, body, store, { secret = 'local-dev', now = Date.now() } = {}) {
+export async function handle(method, body, store, { secret = 'local-dev', now = Date.now(), ipKey } = {}) {
   const game = 'renda-wari';
   if (method === 'POST' && body?.start) {
     const { playerId } = body;
     if (typeof playerId !== 'string' || !/^[0-9a-f]{32}$/.test(playerId)) return { status: 400, json: { error: 'invalid' } };
+    // 短時間に開始しすぎる人には、合図を出さない
+    if (!(await withinLimit(store, game, playerId, ipKey))) return { status: 429, json: { error: 'rate limited' } };
     return { status: 200, json: { token: issue({ game, playerId, secret, now }) } };
   }
   if (method === 'GET') return { status: 200, json: await store.rankings() };

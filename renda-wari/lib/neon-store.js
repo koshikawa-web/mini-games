@@ -1,0 +1,53 @@
+import { neon } from '@neondatabase/serverless';
+
+export function neonStore(url) {
+  const sql = neon(url);
+  let ready;
+  const create = async () => {
+    await sql`
+      CREATE TABLE IF NOT EXISTS renda_scores (
+        id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        player_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        score INTEGER NOT NULL,
+        seconds DOUBLE PRECISION,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )`;
+    // 同じ開始の合図で2回登録できないようにする
+    await sql`ALTER TABLE renda_scores ADD COLUMN IF NOT EXISTS nonce TEXT`;
+    await sql`CREATE UNIQUE INDEX IF NOT EXISTS renda_scores_nonce ON renda_scores (nonce)`;
+  };
+  const init = () =>
+    (ready ??= create().catch((e) => {
+      ready = undefined;
+      throw e;
+    }));
+  return {
+    async add({ playerId, name, score, seconds, nonce }) {
+      await init();
+      await sql`INSERT INTO renda_scores (player_id, name, score, seconds, nonce)
+                VALUES (${playerId}, ${name}, ${score}, ${seconds}, ${nonce}) ON CONFLICT (nonce) DO NOTHING`;
+    },
+    async taken(playerId, name) {
+      await init();
+      const [row] = await sql`
+        SELECT count(*) > 0 AND NOT bool_or(player_id = ${playerId}) AS taken
+        FROM renda_scores WHERE name = ${name} AND score > 0`;
+      return row.taken === true;
+    },
+    async rankings() {
+      await init();
+      const [best, all] = await Promise.all([
+        // 自己ベストは1人1件。同じ名前の人も同じ人とみなして、高い方を載せる
+        sql`SELECT name, score, seconds FROM (
+              SELECT DISTINCT ON (name) name, score, seconds, id FROM (
+                SELECT DISTINCT ON (player_id) name, score, seconds, id
+                FROM renda_scores ORDER BY player_id, score DESC, seconds, id
+              ) p ORDER BY name, score DESC, seconds, id
+            ) b ORDER BY score DESC, seconds, id LIMIT 10`,
+        sql`SELECT name, score, seconds FROM renda_scores ORDER BY score DESC, seconds, id LIMIT 10`,
+      ]);
+      return { best, all };
+    },
+  };
+}

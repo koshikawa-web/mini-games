@@ -1,0 +1,42 @@
+{
+  "regions": [
+    "sin1"
+  ],
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "dodge-maru.vercel.app"
+        }
+      ],
+      "destination": "https://koshikawa-mini-games.vercel.app/dodge-maru/",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "koshi-mini-games.vercel.app"
+        }
+      ],
+      "destination": "https://koshikawa-mini-games.vercel.app/$1",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "assistantneo-mini-games.vercel.app"
+        }
+      ],
+      "destination": "https://koshikawa-mini-games.vercel.app/$1",
+      "permanent": false
+    }
+  ]
+}

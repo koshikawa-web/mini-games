@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <base href="/renda-wari/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>連打割り</title>
+  <meta property="og:title" content="連打割り">
+  <meta property="og:description" content="30秒間タップして瓦を割る、スコアを競うミニゲーム">
+  <meta property="og:image" content="https://koshikawa-mini-games.vercel.app/renda-wari/thumbnail.jpg?v=2">
+  <meta property="og:url" content="https://koshikawa-mini-games.vercel.app/renda-wari/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="start">
+  <canvas id="game"></canvas>
+  <div id="hud"><span id="time">30.0</span><span><b id="count">0</b> 回</span><small id="left">残り 50 枚</small></div>
+  <div id="countdown" aria-live="assertive"></div>
+  <button id="sound" type="button" aria-label="消音">
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+      <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>
+      <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path class="cross" d="M4 4l16 16M20 4L4 20" fill="none" stroke="#ff3b30" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <section id="start" class="screen">
+    <a id="games" href="/">‹ ゲーム一覧</a>
+    <h1>連打割り</h1>
+    <p>30秒間タップして、瓦を割ろう<br>50枚すべて割ると殿堂入り！</p>
+    <input id="name" type="text" maxlength="20" placeholder="名前" autocomplete="off" enterkeyhint="done">
+    <button id="play" type="button">開始</button>
+    <button class="sub to-ranking" type="button">ランキング</button>
+    <button class="sub share" type="button" aria-label="URLを共有"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M7 11H5v10h14V11h-2"/></svg></button>
+  </section>
+
+  <section id="result" class="screen">
+    <h2 id="result-title">終了！</h2>
+    <p class="result"><span id="score">0</span> 回</p>
+    <p id="detail"></p>
+    <p id="status" role="status"></p>
+    <button id="resend" class="sub" type="button" hidden>もう一度送る</button>
+    <button id="retry" type="button">もう一度遊ぶ</button>
+    <button class="sub to-ranking" type="button">ランキング</button>
+    <button class="sub to-start" type="button">ホームに戻る</button>
+    <button class="sub share" type="button" aria-label="結果を共有"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M7 11H5v10h14V11h-2"/></svg></button>
+  </section>
+
+  <section id="ranking" class="screen">
+    <button class="back to-start" type="button" aria-label="ホームに戻る">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h2>ランキング</h2>
+    <div class="tabs">
+      <button id="tab-best" type="button" aria-pressed="true">自己ベスト</button>
+      <button id="tab-all" type="button" aria-pressed="false">全スコア</button>
+    </div>
+    <p id="ranking-status" role="status"></p>
+    <ol id="list"></ol>
+    <button class="sub to-start" type="button">戻る</button>
+  </section>
+
+  <dialog id="taken">
+    <p>その名前はすでにランキングに登録されているため、ランキングが更新されない可能性がありますが、よろしいですか？</p>
+    <button id="taken-play" type="button">このまま遊ぶ</button>
+    <button id="taken-rename" class="sub" type="button">名前を変える</button>
+  </dialog>
+
+  <p id="toast" role="status"></p>
+  <audio id="bgm-play" src="assets/bgm-play.mp3" loop preload="auto"></audio>
+  <audio id="bgm-menu" src="assets/bgm-menu.mp3" loop preload="auto"></audio>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

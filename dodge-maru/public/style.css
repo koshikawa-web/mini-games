@@ -115,3 +115,6 @@ li span:first-child { flex: 1; overflow: hidden; white-space: nowrap; text-overf
   width: 48px; height: 48px; padding: 0; background: rgb(0 0 0 / .4);
   display: flex; align-items: center; justify-content: center;
 }
+
+.credit { font-size: 11px; opacity: .85; line-height: 1.5; }
+.credit a { color: inherit; }

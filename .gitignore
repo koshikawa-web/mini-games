@@ -7,3 +7,8 @@ dist/
 */thumbnail/bg-*.png
 *:Zone.Identifier
 .playwright-mcp/
+# 効果音（効果音ラボ）は再配布禁止なので、Gitに入れずBlobに置く
+renda-wari/public/assets/hit[1-4].mp3
+renda-wari/public/assets/break.mp3
+renda-wari/public/assets/countdown.mp3
+renda-wari/public/assets/finish.mp3

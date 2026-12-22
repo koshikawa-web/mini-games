@@ -38,5 +38,11 @@
       "destination": "https://koshikawa-mini-games.vercel.app/$1",
       "permanent": false
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/renda-wari/assets/:file(hit1|hit2|hit3|hit4|break|countdown|finish).mp3",
+      "destination": "https://1zv5tridnigfrcai.public.blob.vercel-storage.com/renda-wari/:file.mp3"
+    }
   ]
 }

@@ -21,3 +21,9 @@ vercel deploy --prod
 ```
 
 `dodge-maru.vercel.app` を開くと、ドッジ丸の新しいURLへ転送する。
+
+## 素材のクレジット
+
+- BGM: [BGMer](https://bgmer.net)（再配布は禁止されていない。自作と偽る、無断で販売・配信する、Content IDに登録することは禁止）
+- 効果音: [効果音ラボ](https://soundeffect-lab.info)（再配布禁止）。連打割りの効果音7ファイルは、再配布にあたらないよう、このリポジトリには含めていない。ゲームの画面から使う分だけを、Vercel Blob から配信している
+- 画像: ComfyUI（Stable Diffusion XL）で生成

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>連打割り</title>
   <meta property="og:title" content="連打割り">
-  <meta property="og:description" content="30秒間タップして瓦を割る、スコアを競うミニゲーム">
+  <meta property="og:description" content="30秒間タップ（PCはクリック）して瓦を割る、スコアを競うミニゲーム">
   <meta property="og:image" content="https://koshikawa-mini-games.vercel.app/renda-wari/thumbnail.jpg?v=2">
   <meta property="og:url" content="https://koshikawa-mini-games.vercel.app/renda-wari/">
   <meta name="twitter:card" content="summary_large_image">
@@ -26,6 +26,7 @@
 
   <section id="start" class="screen">
     <a id="games" href="/">‹ ゲーム一覧</a>
+    <button id="help-open" type="button" aria-label="あそび方" aria-haspopup="dialog">？</button>
     <h1>連打割り</h1>
     <p id="hint">30秒間タップして、瓦を割ろう
 50枚すべて割ると殿堂入り！</p>
@@ -61,6 +62,22 @@
     <ol id="list"></ol>
     <button class="sub to-start" type="button">戻る</button>
   </section>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <h2 id="help-title">あそび方</h2>
+    <h3>操作</h3>
+    <p data-only="mobile">3、2、1の後、画面をどこでもタップ。指は何本でも使えますが、同時に触れた分は1回です。</p>
+    <p data-only="pc">3、2、1の後、左クリックを連打します。右クリックやキーボードは数えません。</p>
+    <h3>瓦の割れ方</h3>
+    <p>2回叩くごとにひびが広がり、<b>10回で1枚</b>割れます。</p>
+    <img src="assets/help-crack.jpg" width="700" height="520" alt="全体にひびが入り、割れる直前の瓦" loading="lazy">
+    <h3>点の取り方</h3>
+    <p><b>30秒</b>で叩いた回数がスコアです。</p>
+    <p>50枚すべて割ると「<b>皆伝</b>」。かかった秒数つきでランキングに載ります。</p>
+    <h3>ランキング</h3>
+    <p>自己ベストと全スコアの2つ。PC版とスマホ版は別々です。0回は載りません。</p>
+    <button id="help-close" type="button">閉じる</button>
+  </dialog>
 
   <dialog id="taken">
     <p>その名前はすでにランキングに登録されているため、ランキングが更新されない可能性がありますが、よろしいですか？</p>

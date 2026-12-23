@@ -274,3 +274,11 @@ $('ranking').addEventListener('pointerup', (e) => {
     { duration: 180, easing: 'ease-out' },
   );
 });
+
+// あそび方。外側の暗い部分を押しても閉じる
+$('help-open').addEventListener('click', () => {
+  $('help').showModal();
+  $('help').scrollTop = 0;
+});
+$('help-close').addEventListener('click', () => $('help').close());
+$('help').addEventListener('click', (e) => { if (e.target === $('help')) $('help').close(); });

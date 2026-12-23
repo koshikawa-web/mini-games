@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>ドッジ丸</title>
   <meta property="og:title" content="ドッジ丸">
-  <meta property="og:description" content="指を動かして球をかわす、スコアを競うミニゲーム">
+  <meta property="og:description" content="指やマウスで動かして球をかわす、スコアを競うミニゲーム">
   <meta property="og:image" content="https://koshikawa-mini-games.vercel.app/dodge-maru/thumbnail.jpg">
   <meta property="og:url" content="https://koshikawa-mini-games.vercel.app/dodge-maru/">
   <meta name="twitter:card" content="summary_large_image">
@@ -26,6 +26,7 @@
 
   <section id="start" class="screen">
     <a id="games" href="/">‹ ゲーム一覧</a>
+    <button id="help-open" type="button" aria-label="あそび方" aria-haspopup="dialog">？</button>
     <h1>ドッジ丸</h1>
     <p id="hint">指を動かして、球をかわそう
 ギリギリでかわすと追加で1点！</p>
@@ -69,6 +70,22 @@
     <ol id="list"></ol>
     <button class="sub to-start" type="button">戻る</button>
   </section>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <h2 id="help-title">あそび方</h2>
+    <h3>操作</h3>
+    <p data-only="mobile">指を動かした分だけ、人が動きます。画面のどこを触っても大丈夫です。</p>
+    <p data-only="pc">マウスを動かすと人が追いかけます（押さなくてOK）。矢印キー・WASDでも動かせます。</p>
+    <h3>点の取り方</h3>
+    <p>球をかわして、画面の外へ出ると <b>1点</b>。</p>
+    <img src="assets/help-bonus.jpg" width="480" height="400" alt="体のすぐ横を球が通り、+1と表示されている" loading="lazy">
+    <p>体のすぐ近くをギリギリで通ると、<b>追加で+1点</b>（球1個につき1回）。</p>
+    <h3>終わり</h3>
+    <p>球に当たったら終了。時間がたつほど、球は増えて速くなります。</p>
+    <h3>ランキング</h3>
+    <p>自己ベストと全スコアの2つ。PC版とスマホ版は別々です。0点は載りません。</p>
+    <button id="help-close" type="button">閉じる</button>
+  </dialog>
 
   <dialog id="taken">
     <p>その名前はすでにランキングに登録されているため、ランキングが更新されない可能性がありますが、よろしいですか？</p>

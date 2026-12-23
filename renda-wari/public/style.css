@@ -29,7 +29,7 @@ body[data-screen="play"] #hud { display: flex; }
   padding: calc(env(safe-area-inset-top) + 64px) 24px calc(env(safe-area-inset-bottom) + 24px);
   overflow-y: auto; background: rgb(0 0 0 / .45); text-align: center;
 }
-.screen > :first-child, #games + h1 { margin-top: auto; }
+.screen > :first-child, #help-open + h1 { margin-top: auto; }
 .screen > :last-child { margin-bottom: auto; }
 /* 共有ボタンは画面下に固定するので、その手前の要素で中央寄せする */
 .screen > :has(+ .share) { margin-bottom: auto; }
@@ -129,3 +129,20 @@ li span:first-child { flex: 1; overflow: hidden; white-space: nowrap; text-overf
 
 #hint { white-space: pre-line; }
 body[data-platform="pc"] canvas { cursor: pointer; }
+
+/* あそび方。開くボタンは、左上の「ゲーム一覧」の下 */
+#start > #help-open {
+  position: fixed; top: calc(env(safe-area-inset-top) + 62px); left: 12px; margin: 0;
+  width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 20px; background: rgb(0 0 0 / .4);
+}
+#help {
+  margin: auto; width: min(92vw, 400px); max-height: 86vh; padding: 20px; border: 0; border-radius: 16px;
+  overflow-y: auto; overscroll-behavior: contain; background: #2f2620; color: #fff; line-height: 1.7; font-size: 15px;
+  color-scheme: dark; scrollbar-width: thin;
+}
+#help::backdrop { background: rgb(0 0 0 / .65); }
+#help h2 { font-size: 22px; text-align: center; }
+#help h3 { font-size: 15px; color: #ffd84a; margin-top: 14px; }
+#help img { display: block; width: min(100%, 260px); height: auto; margin: 8px auto; border-radius: 10px; }
+#help-close { display: block; margin: 18px auto 0; }
+body[data-platform="pc"] [data-only="mobile"], body[data-platform="mobile"] [data-only="pc"] { display: none; }

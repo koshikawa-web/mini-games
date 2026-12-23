@@ -1,9 +1,19 @@
-import { TILES, LIMIT, progress, tapSound, cleared, isNewTap } from './logic.js';
+import { TILES, LIMIT, progress, tapSound, cleared, isNewTap, countsAsTap } from './logic.js';
 import { createView } from './view.js';
 import * as sfx from './sfx.js';
 import { setMusic, pauseMusic, setMusicMuted } from './music.js';
 
+import { detectPlatform, LABELS } from './platform.js';
+
 const $ = (id) => document.getElementById(id);
+
+// 版（PC版・スマホ版）。開始の合図、名前の確認、ランキングの取得に付けて、版ごとに分ける
+const platform = detectPlatform();
+document.body.dataset.platform = platform;
+$('ranking-title').textContent = `ランキング（${LABELS[platform]}）`;
+$('hint').textContent = platform === 'pc'
+  ? '30秒間クリックして、瓦を割ろう\n50枚すべて割ると殿堂入り！'
+  : '30秒間タップして、瓦を割ろう\n50枚すべて割ると殿堂入り！';
 
 // プライベートモードなどで保存できなくても遊べるようにする
 const storage = {
@@ -51,7 +61,7 @@ function requestTicket() {
   ticket = fetch('/api/renda-wari/scores', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ start: true, playerId }),
+    body: JSON.stringify({ start: true, playerId, platform }),
     signal: AbortSignal.timeout(8000),
   }).then((res) => res.json()).then((json) => json.token ?? null).catch(() => null);
 }
@@ -160,6 +170,7 @@ function finish(seconds) {
 // 画面のどこを叩いても数える。同時押しは1回
 $('game').addEventListener('pointerdown', (e) => {
   e.preventDefault();
+  if (!countsAsTap(e)) return; // マウスの右・中クリックは数えない（キーボードも数えない）
   if (state !== 'playing') return;
   const elapsed = (performance.now() - startedAt) / 1000;
   if (elapsed >= LIMIT) return finish(null);
@@ -187,7 +198,7 @@ async function tryStart() {
     const res = await fetch('/api/renda-wari/scores', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ check: true, playerId, name }),
+      body: JSON.stringify({ check: true, playerId, name, platform }),
       signal: AbortSignal.timeout(2500),
     });
     if (res.ok) ({ taken } = await res.json());
@@ -268,7 +279,7 @@ async function refreshRanking() {
   loading = true;
   try {
     await sending;
-    const res = await fetch('/api/renda-wari/scores', { signal: AbortSignal.timeout(8000) });
+    const res = await fetch(`/api/renda-wari/scores?platform=${platform}`, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) throw new Error(res.status);
     data = await res.json();
     renderList();

@@ -15,7 +15,7 @@ function ipKeyOf(req) {
 export default async function handler(req, res) {
   try {
     store ??= neonStore(process.env.DATABASE_URL);
-    const { status, json } = await handle(req.method, req.body, store, { secret, ipKey: ipKeyOf(req) });
+    const { status, json } = await handle(req.method, req.body, store, { secret, ipKey: ipKeyOf(req), platform: req.query?.platform });
     res.setHeader('Cache-Control', 'no-store');
     res.status(status).json(json);
   } catch (e) {

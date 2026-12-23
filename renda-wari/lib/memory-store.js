@@ -9,7 +9,7 @@ export function memoryStore() {
   return {
     async add(entry) {
       if (rows.some((r) => r.nonce === entry.nonce)) return;
-      rows.push({ ...entry, at: rows.length });
+      rows.push({ platform: 'mobile', ...entry, at: rows.length });
     },
     async hit(keys, windowSec) {
       const now = Date.now();
@@ -20,13 +20,14 @@ export function memoryStore() {
         return list.length;
       });
     },
-    async taken(playerId, name) {
-      const same = rows.filter((r) => r.name === name && r.score > 0);
+    async taken(playerId, name, platform = 'mobile') {
+      const same = rows.filter((r) => r.name === name && r.score > 0 && r.platform === platform);
       return same.length > 0 && !same.some((r) => r.playerId === playerId);
     },
-    async rankings() {
+    async rankings(platform = 'mobile') {
+      const scoped = rows.filter((r) => r.platform === platform);
       const best = new Map();
-      for (const r of rows) {
+      for (const r of scoped) {
         const b = best.get(r.playerId);
         if (!b || order(r, b) < 0) best.set(r.playerId, r);
       }
@@ -34,7 +35,7 @@ export function memoryStore() {
       const names = new Set();
       const merged = [...best.values()].sort(order)
         .filter((r) => !names.has(r.name) && names.add(r.name));
-      return { best: top(merged), all: top(rows) };
+      return { best: top(merged), all: top(scoped) };
     },
   };
 }

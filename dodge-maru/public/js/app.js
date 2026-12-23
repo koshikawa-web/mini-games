@@ -2,7 +2,17 @@ import { createGame } from './game.js';
 import * as sfx from './sfx.js';
 import { setMusic, pauseMusic, setMusicMuted } from './music.js';
 
+import { detectPlatform, LABELS } from './platform.js';
+
 const $ = (id) => document.getElementById(id);
+
+// 版（PC版・スマホ版）。開始の合図、名前の確認、ランキングの取得に付けて、版ごとに分ける
+const platform = detectPlatform();
+document.body.dataset.platform = platform;
+$('ranking-title').textContent = `ランキング（${LABELS[platform]}）`;
+$('hint').textContent = platform === 'pc'
+  ? 'マウスを動かすか、矢印キー・WASDで動かして、球をかわそう\nギリギリでかわすと追加で1点！'
+  : '指を動かして、球をかわそう\nギリギリでかわすと追加で1点！';
 
 // プライベートモードなどで保存できなくても遊べるようにする
 const storage = {
@@ -58,7 +68,7 @@ function requestTicket() {
   ticket = fetch('/api/dodge-maru/scores', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ start: true, playerId }),
+    body: JSON.stringify({ start: true, playerId, platform }),
     signal: AbortSignal.timeout(8000),
   }).then((res) => res.json()).then((json) => json.token ?? null).catch(() => null);
 }
@@ -96,6 +106,7 @@ const game = createGame($('game'), {
   },
   onNear: () => sfx.play('near'),
   onStep: () => sfx.play('step'),
+  platform,
   onOver: (score) => {
     overAt = performance.now();
     sfx.play('hit');
@@ -142,7 +153,7 @@ async function tryStart() {
     const res = await fetch('/api/dodge-maru/scores', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ check: true, playerId, name }),
+      body: JSON.stringify({ check: true, playerId, name, platform }),
       signal: AbortSignal.timeout(2500),
     });
     if (res.ok) ({ taken } = await res.json());
@@ -220,7 +231,7 @@ async function refreshRanking() {
   loading = true;
   try {
     await sending; // 直前のスコアが載ってから取得する
-    const res = await fetch('/api/dodge-maru/scores', { signal: AbortSignal.timeout(8000) });
+    const res = await fetch(`/api/dodge-maru/scores?platform=${platform}`, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) throw new Error(res.status);
     data = await res.json();
     renderList();

@@ -25,7 +25,7 @@ createServer(async (req, res) => {
       for await (const chunk of req) raw += chunk;
       let body;
       try { body = raw ? JSON.parse(raw) : undefined; } catch { body = undefined; }
-      const { status, json } = await api(req.method, body, store);
+      const { status, json } = await api(req.method, body, store, { platform: new URL(req.url, 'http://x').searchParams.get('platform') ?? undefined });
       res.writeHead(status, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify(json));
     }

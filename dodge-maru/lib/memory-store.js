@@ -9,7 +9,7 @@ export function memoryStore() {
   return {
     async add(entry) {
       if (rows.some((r) => r.nonce === entry.nonce)) return;
-      rows.push({ ...entry, at: rows.length });
+      rows.push({ platform: 'mobile', ...entry, at: rows.length });
     },
     async hit(keys, windowSec) {
       const now = Date.now();
@@ -20,12 +20,12 @@ export function memoryStore() {
         return list.length;
       });
     },
-    async taken(playerId, name) {
-      const same = rows.filter((r) => r.name === name && r.score > 0);
+    async taken(playerId, name, platform = 'mobile') {
+      const same = rows.filter((r) => r.name === name && r.score > 0 && r.platform === platform);
       return same.length > 0 && !same.some((r) => r.playerId === playerId);
     },
-    async rankings() {
-      const scored = rows.filter((r) => r.score > 0);
+    async rankings(platform = 'mobile') {
+      const scored = rows.filter((r) => r.score > 0 && r.platform === platform);
       const best = new Map();
       for (const r of scored) {
         const b = best.get(r.playerId);

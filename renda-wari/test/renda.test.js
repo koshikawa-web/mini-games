@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { progress, tapSound, cleared, isNewTap } from '../public/js/logic.js';
 import { handle as api } from '../lib/scores.js';
-import { issue } from '../../shared/token.js';
+import { issue, verify } from '../../shared/token.js';
+import { detectPlatform } from '../public/js/platform.js';
+import { countsAsTap } from '../public/js/logic.js';
 import { memoryStore } from '../lib/memory-store.js';
 
 const id = (c) => c.repeat(32);
@@ -86,4 +88,76 @@ test('短時間に開始しすぎると、合図を出さない', async () => {
   const other = (i) => api('POST', { start: true, playerId: i.toString(16).padStart(32, '0') }, store, { ipKey: 'ip2' });
   for (let i = 1; i <= 120; i++) assert.equal((await other(i)).status, 200); // 別の人でも、同じ接続元から
   assert.equal((await other(121)).status, 429); // 120回まで
+});
+
+// 版（pc / mobile）を指定して、登録する
+const sendAs = (store, c, platform, score, name = c) => api('POST', {
+  playerId: id(c), name, score,
+  token: issue({ game: 'renda-wari', playerId: id(c), platform, secret: 'local-dev', now: Date.now() - 600_000 }),
+}, store);
+
+test('開始の要求の版が合図に入る。版がなければスマホ版', async () => {
+  const store = memoryStore();
+  const start = async (extra) => verify((await api('POST', { start: true, playerId: id('a'), ...extra }, store)).json.token,
+    { game: 'renda-wari', playerId: id('a'), secret: 'local-dev' });
+  assert.equal((await start({ platform: 'pc' })).platform, 'pc');
+  assert.equal((await start({ platform: 'mobile' })).platform, 'mobile');
+  assert.equal((await start({})).platform, 'mobile');
+});
+
+test('ランキングは版ごとに分かれ、版の指定がなければスマホ版', async () => {
+  const store = memoryStore();
+  assert.equal((await sendAs(store, 'a', 'pc', 50)).status, 201);
+  assert.equal((await sendAs(store, 'b', 'mobile', 30)).status, 201);
+  const get = async (platform) => (await api('GET', undefined, store, { platform })).json;
+  assert.deepEqual((await get('pc')).all.map((r) => r.score), [50]);
+  assert.deepEqual((await get('pc')).best.map((r) => r.score), [50]);
+  assert.deepEqual((await get('mobile')).all.map((r) => r.score), [30]);
+  assert.deepEqual((await get(undefined)).all.map((r) => r.score), [30]);
+});
+
+test('同じ人が版ごとに記録でき、自己ベストの名前まとめも版ごと', async () => {
+  const store = memoryStore();
+  await sendAs(store, 'a', 'pc', 40, 'かとう');
+  await sendAs(store, 'a', 'mobile', 20, 'かとう');
+  await sendAs(store, 'b', 'mobile', 90, 'れん');
+  const get = async (platform) => (await api('GET', undefined, store, { platform })).json;
+  assert.deepEqual((await get('pc')).best.map((r) => [r.name, r.score]), [['かとう', 40]]);
+  assert.deepEqual((await get('mobile')).best.map((r) => [r.name, r.score]), [['れん', 90], ['かとう', 20]]);
+});
+
+test('登録済みの名前の確認は、版ごと', async () => {
+  const store = memoryStore();
+  await sendAs(store, 'a', 'pc', 10, 'かとう');
+  const taken = async (c, platform) => (await api('POST', { check: true, playerId: id(c), name: 'かとう', platform }, store)).json.taken;
+  assert.equal(await taken('b', 'pc'), true); // PC版に、別の人の「かとう」がいる
+  assert.equal(await taken('b', 'mobile'), false); // スマホ版には、いない
+  assert.equal(await taken('a', 'pc'), false); // 自分
+});
+
+test('登録される版は、合図の版で決まる（登録時に書き換えられない）', async () => {
+  const store = memoryStore();
+  const token = issue({ game: 'renda-wari', playerId: id('a'), platform: 'mobile', secret: 'local-dev', now: Date.now() - 600_000 });
+  await api('POST', { playerId: id('a'), name: 'x', score: 10, token, platform: 'pc' }, store); // 申告は pc
+  const pc = (await api('GET', undefined, store, { platform: 'pc' })).json;
+  const mobile = (await api('GET', undefined, store, { platform: 'mobile' })).json;
+  assert.equal(pc.all.length, 0);
+  assert.equal(mobile.all.length, 1);
+});
+
+test('版は、入力の種類で決まる（細かいポインターならPC、それ以外はスマホ）', () => {
+  const only = (query) => (q) => q === query;
+  assert.equal(detectPlatform(only('(pointer: fine)')), 'pc'); // マウス
+  assert.equal(detectPlatform(() => false), 'mobile'); // タッチだけ
+  assert.equal(detectPlatform(only('(pointer: coarse)')), 'mobile');
+  assert.equal(detectPlatform(), 'mobile'); // ブラウザがない環境でも落ちない
+});
+
+test('マウスは左クリックだけ数える。タッチはそのまま数える', () => {
+  assert.equal(countsAsTap({ pointerType: 'mouse', button: 0 }), true);
+  assert.equal(countsAsTap({ pointerType: 'mouse', button: 2 }), false); // 右クリック
+  assert.equal(countsAsTap({ pointerType: 'mouse', button: 1 }), false); // 中クリック
+  assert.equal(countsAsTap({ pointerType: 'touch', button: 0 }), true);
+  assert.equal(countsAsTap({ pointerType: 'touch', button: -1 }), true);
+  assert.equal(countsAsTap({ pointerType: 'pen', button: 0 }), true);
 });

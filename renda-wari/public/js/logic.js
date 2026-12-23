@@ -19,3 +19,6 @@ export function tapSound(taps) {
 }
 
 export const cleared = (taps) => taps >= TILES * TAPS_PER_TILE;
+
+// タップとして数えるか。マウスは左クリックだけ（右・中クリックは数えない）。タッチなどは、そのまま数える
+export const countsAsTap = ({ pointerType, button }) => pointerType !== 'mouse' || button === 0;

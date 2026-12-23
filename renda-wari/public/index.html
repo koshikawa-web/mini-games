@@ -27,7 +27,8 @@
   <section id="start" class="screen">
     <a id="games" href="/">‹ ゲーム一覧</a>
     <h1>連打割り</h1>
-    <p>30秒間タップして、瓦を割ろう<br>50枚すべて割ると殿堂入り！</p>
+    <p id="hint">30秒間タップして、瓦を割ろう
+50枚すべて割ると殿堂入り！</p>
     <input id="name" type="text" maxlength="20" placeholder="名前" autocomplete="off" enterkeyhint="done">
     <button id="play" type="button">開始</button>
     <button class="sub to-ranking" type="button">ランキング</button>
@@ -51,7 +52,7 @@
     <button class="back to-start" type="button" aria-label="ホームに戻る">
       <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
     </button>
-    <h2>ランキング</h2>
+    <h2 id="ranking-title">ランキング</h2>
     <div class="tabs">
       <button id="tab-best" type="button" aria-pressed="true">自己ベスト</button>
       <button id="tab-all" type="button" aria-pressed="false">全スコア</button>

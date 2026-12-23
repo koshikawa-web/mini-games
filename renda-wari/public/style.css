@@ -126,3 +126,6 @@ li span:first-child { flex: 1; overflow: hidden; white-space: nowrap; text-overf
 
 .credit { font-size: 11px; opacity: .85; line-height: 1.5; }
 .credit a { color: inherit; }
+
+#hint { white-space: pre-line; }
+body[data-platform="pc"] canvas { cursor: pointer; }

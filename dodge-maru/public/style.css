@@ -118,3 +118,9 @@ li span:first-child { flex: 1; overflow: hidden; white-space: nowrap; text-overf
 
 .credit { font-size: 11px; opacity: .85; line-height: 1.5; }
 .credit a { color: inherit; }
+
+#hint { white-space: pre-line; }
+/* PC版: 16:9の遊ぶ範囲に枠をつける。マウスの矢印は、人を追いかけるので隠す */
+body[data-platform="pc"] canvas {
+  outline: 2px solid rgb(255 255 255 / .35); border-radius: 12px; background: rgb(0 0 0 / .18); cursor: none;
+}

@@ -1,10 +1,15 @@
-import { sweptFigure, difficulty, FIGURES } from './logic.js';
+import { sweptFigure, difficulty, FIGURES, PC_MAX_SPEED, PC_KEY_SPEED, PC_SPRITE_SCALE, fieldSize, chase, keyVector, MOVE_KEYS } from './logic.js';
 
-export function createGame(canvas, { onScore, onOver, onNear, onStep }) {
+export function createGame(canvas, { onScore, onOver, onNear, onStep, platform = 'mobile' }) {
+  const pc = platform === 'pc';
+  const scale = pc ? PC_SPRITE_SCALE : 1;
   const ctx = canvas.getContext('2d');
   let w, h, unit, player, balls, bonuses, elapsed, wait, score, frame, last, running = false;
   let pointer = null, move = { x: 0, y: 0 };
   let walked = 0, stepped = 0;
+  // PC版: マウスの位置（追いかける先）と、押されているキー
+  let mouseTarget = null;
+  const keys = new Set();
   const image = (src) => Object.assign(new Image(), { src });
   const art = {
     stand: image('assets/player-stand.png'),
@@ -19,6 +24,16 @@ export function createGame(canvas, { onScore, onOver, onNear, onStep }) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = window.innerWidth;
     h = window.innerHeight;
+    if (pc) {
+      // PC版は、16:9の遊ぶ範囲を、ウィンドウの中央に置く
+      const field = fieldSize(w, h);
+      Object.assign(canvas.style, {
+        inset: 'auto', width: `${field.w}px`, height: `${field.h}px`,
+        left: `${(w - field.w) / 2}px`, top: `${(h - field.h) / 2}px`,
+      });
+      w = field.w;
+      h = field.h;
+    }
     unit = Math.min(w, h);
     canvas.width = w * dpr;
     canvas.height = h * dpr;
@@ -26,8 +41,8 @@ export function createGame(canvas, { onScore, onOver, onNear, onStep }) {
     if (player) clamp();
   }
 
-  const figureSize = () => unit * 0.15;
-  const ballRadius = () => unit * 0.05;
+  const figureSize = () => unit * 0.15 * scale;
+  const ballRadius = () => unit * 0.05 * scale;
 
   function clamp() {
     const r = figureSize() / 2;
@@ -66,6 +81,20 @@ export function createGame(canvas, { onScore, onOver, onNear, onStep }) {
       wait = interval;
     }
 
+    // PC版: キーが押されていればキーの向きへ、なければマウスの位置へ、最高速度までの速さで動く
+    if (pc) {
+      const dir = keyVector(keys);
+      if (dir.x || dir.y) {
+        move.x += dir.x * PC_KEY_SPEED * unit * dt;
+        move.y += dir.y * PC_KEY_SPEED * unit * dt;
+        mouseTarget = null;
+      } else if (mouseTarget) {
+        const m = chase(player, mouseTarget, PC_MAX_SPEED * unit * dt);
+        move.x += m.x;
+        move.y += m.y;
+      }
+    }
+
     const p0 = { ...player };
     player.x += move.x;
     player.y += move.y;
@@ -97,7 +126,7 @@ export function createGame(canvas, { onScore, onOver, onNear, onStep }) {
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       if (touches(b0, b, r)) return false;
-      const near = touches(b0, b, r + unit * 0.035);
+      const near = touches(b0, b, r + unit * 0.035 * scale);
       const gone = (b.x < -r && b.vx <= 0) || (b.x > w + r && b.vx >= 0) ||
                    (b.y < -r && b.vy <= 0) || (b.y > h + r && b.vy >= 0);
       // ギリギリを通った球が離れたら、1球につき1回だけ追加の1点
@@ -164,7 +193,7 @@ export function createGame(canvas, { onScore, onOver, onNear, onStep }) {
   }
 
   canvas.addEventListener('pointerdown', (e) => {
-    if (pointer) return;
+    if (pointer || (pc && e.pointerType === 'mouse')) return; // PC版のマウスは、押さずに動かして操作する
     pointer = { id: e.pointerId, x: e.clientX, y: e.clientY };
     canvas.setPointerCapture(e.pointerId);
   });
@@ -181,6 +210,22 @@ export function createGame(canvas, { onScore, onOver, onNear, onStep }) {
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
   window.addEventListener('resize', resize);
+  if (pc) {
+    // マウスは、遊ぶ範囲の外に出ても追いかけ続ける
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const rect = canvas.getBoundingClientRect();
+      mouseTarget = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    });
+    window.addEventListener('keydown', (e) => {
+      if (!MOVE_KEYS.has(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target instanceof HTMLInputElement) return; // 名前の入力中は、操作にしない
+      keys.add(e.code);
+      if (running) e.preventDefault(); // 矢印キーでページが動かないように
+    });
+    window.addEventListener('keyup', (e) => keys.delete(e.code));
+    window.addEventListener('blur', () => keys.clear());
+  }
 
   return {
     start() {
@@ -194,6 +239,7 @@ export function createGame(canvas, { onScore, onOver, onNear, onStep }) {
       wait = 1;
       score = 0;
       pointer = null;
+      mouseTarget = null; // 始めたあと、マウスを動かすまでは、真ん中で待つ
       move = { x: 0, y: 0 };
       walked = 0;
       stepped = 0;

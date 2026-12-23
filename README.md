@@ -7,6 +7,8 @@
 | ドッジ丸 | `dodge-maru/` | https://koshikawa-mini-games.vercel.app/dodge-maru/ |
 | 連打割り | `renda-wari/` | https://koshikawa-mini-games.vercel.app/renda-wari/ |
 
+スマホとPCのどちらでも遊べる。ランキングは、PC版とスマホ版で分かれる（端末の入力の種類から自動で決まる）。
+
 - `home/` : ゲーム一覧のページ
 - `<名前>/` : ゲーム一式。`<名前>/public/` が `/<名前>/` で公開される
 - `api/<名前>/` : サーバー側の入口。Vercelの決まりでここに置き、本体はゲームのフォルダにある
